@@ -15,11 +15,13 @@ previous=""
 test -s "$archive"
 test -s /etc/hotel/hotel.env
 install -d -o hotel -g hotel "$release"
+install -d -o hotel -g hotel /srv/hotel/.npm
 tar -xzf "$archive" -C "$release" --no-same-owner
 chown -R hotel:hotel "$release"
+chown -R hotel:hotel /srv/hotel/.npm
 ln -sfn /etc/hotel/hotel.env "$release/.env"
 
-runuser -u hotel -- bash -c "cd '$release' && npm ci && npm run db:migrate && npm run build"
+runuser -u hotel -- env HOME=/srv/hotel npm_config_cache=/srv/hotel/.npm bash -c "cd '$release' && npm ci && npm run db:migrate && npm run build"
 
 if [[ -L "$current" ]]; then
   previous="$(readlink -f "$current")"
@@ -27,7 +29,18 @@ fi
 ln -sfn "$release" /srv/hotel/current.next
 mv -Tf /srv/hotel/current.next "$current"
 
-if ! systemctl restart hotel || ! curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/login >/dev/null; then
+healthy=0
+if systemctl restart hotel; then
+  for attempt in {1..30}; do
+    if curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3000/login >/dev/null; then
+      healthy=1
+      break
+    fi
+    sleep 1
+  done
+fi
+
+if [[ "$healthy" != 1 ]]; then
   if [[ -n "$previous" ]]; then
     ln -sfn "$previous" /srv/hotel/current.next
     mv -Tf /srv/hotel/current.next "$current"
