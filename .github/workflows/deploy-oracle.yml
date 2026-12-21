@@ -53,7 +53,7 @@ jobs:
           archive="$RUNNER_TEMP/hotel.tar.gz"
           envfile="$RUNNER_TEMP/hotel.env"
           umask 077
-          printf 'DATABASE_URL=%s\nDIRECT_DATABASE_URL=%s\nNEXTAUTH_URL=https://api.backhomebd.com\nNEXTAUTH_SECRET=%s\nTOKEN_ENCRYPTION_KEY=%s\nAPP_BASE_URL=https://api.backhomebd.com\n' \
+          printf 'DATABASE_URL=%s\nDIRECT_DATABASE_URL=%s\nNEXTAUTH_URL=https://balady-gov-sa-eservice-haelth.com\nNEXTAUTH_SECRET=%s\nTOKEN_ENCRYPTION_KEY=%s\nAPP_BASE_URL=https://balady-gov-sa-eservice-haelth.com\n' \
             "$DATABASE_URL" "$DIRECT_DATABASE_URL" "$NEXTAUTH_SECRET" "$TOKEN_ENCRYPTION_KEY" > "$envfile"
           scp -i "$key" "$archive" "ubuntu@145.241.153.44:/tmp/hotel-${sha}.tar.gz"
           scp -i "$key" ops/oracle/hotel-deploy ubuntu@145.241.153.44:/tmp/hotel-deploy
