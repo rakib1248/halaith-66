@@ -56,6 +56,8 @@ jobs:
           printf 'DATABASE_URL=%s\nDIRECT_DATABASE_URL=%s\nNEXTAUTH_URL=https://api.backhomebd.com\nNEXTAUTH_SECRET=%s\nTOKEN_ENCRYPTION_KEY=%s\nAPP_BASE_URL=https://api.backhomebd.com\n' \
             "$DATABASE_URL" "$DIRECT_DATABASE_URL" "$NEXTAUTH_SECRET" "$TOKEN_ENCRYPTION_KEY" > "$envfile"
           scp -i "$key" "$archive" "ubuntu@145.241.153.44:/tmp/hotel-${sha}.tar.gz"
+          scp -i "$key" ops/oracle/hotel-deploy ubuntu@145.241.153.44:/tmp/hotel-deploy
+          ssh -i "$key" ubuntu@145.241.153.44 'sudo install -o root -g root -m 0755 /tmp/hotel-deploy /usr/local/sbin/hotel-deploy'
           ssh -i "$key" ubuntu@145.241.153.44 'sudo install -d -o root -g hotel -m 0750 /etc/hotel && sudo tee /etc/hotel/hotel.env >/dev/null && sudo chown root:hotel /etc/hotel/hotel.env && sudo chmod 0640 /etc/hotel/hotel.env' < "$envfile"
           rm -f "$envfile"
           ssh -i "$key" ubuntu@145.241.153.44 "sudo /usr/local/sbin/hotel-deploy '$sha'"
