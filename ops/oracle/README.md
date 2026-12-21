@@ -12,6 +12,8 @@ Before the first push, add these repository Actions secrets:
 
 The workflow writes the runtime values to `/etc/hotel/hotel.env` with restricted permissions, deploys a versioned release, runs Prisma migrations and builds the app, then restarts the systemd service. It does not include `.env` files in the uploaded source archive.
 
-Before public traffic can reach Oracle, update Cloudflare DNS: replace the apex A records `216.198.79.1` and `64.29.17.1` with `145.241.153.44`; replace the `www` CNAME to Vercel with a proxied CNAME to the apex. Use Cloudflare SSL/TLS mode `Full (strict)`. The current Nginx site on Oracle is disabled until these records point to the VPS and a certificate can be issued for the new name.
+Cloudflare DNS should point the apex A record at `145.241.153.44` and `www` at the apex. The unknown-host HTTP and HTTPS defaults reject requests so the old BackHome host cannot serve this app.
+
+After issuing the certificate, install `nginx-reject-unknown-ssl.conf` as an enabled Nginx site so unmatched HTTPS hostnames are rejected too.
 
 After the first successful deployment, create the first OWNER account using the project's secure owner provisioning process. Do not put production values in the repository.
