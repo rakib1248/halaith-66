@@ -34,7 +34,7 @@ export type PublicCertificate = {
 export type VerificationResult = { status: VerificationStatus; certificate?: PublicCertificate };
 
 export async function resolvePublicVerification(token: string, clientAddress: string): Promise<VerificationResult> {
-  if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return { status: "INVALID" };
+  if (!/^(?:[A-Za-z0-9_-]{22}|[A-Za-z0-9_-]{40,50})$/.test(token)) return { status: "INVALID" };
   const secret = process.env.NEXTAUTH_SECRET;
   if (!secret) return { status: "SERVICE_UNAVAILABLE" };
 
@@ -84,7 +84,7 @@ export async function resolvePublicVerification(token: string, clientAddress: st
 }
 
 export async function getPublicPhoto(token: string) {
-  if (!/^[A-Za-z0-9_-]{40,50}$/.test(token)) return null;
+  if (!/^(?:[A-Za-z0-9_-]{22}|[A-Za-z0-9_-]{40,50})$/.test(token)) return null;
   const tokenHash = createHash("sha256").update(token).digest("hex");
   return db.certificate.findUnique({ where: { verificationTokenHash: tokenHash }, select: { organizationId: true, photoKey: true } });
 }

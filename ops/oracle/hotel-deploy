@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+sha="${1:-}"
+if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Expected a 40-character commit SHA" >&2
+  exit 2
+fi
+
+archive="/tmp/hotel-${sha}.tar.gz"
+release="/srv/hotel/releases/${sha}"
+current="/srv/hotel/current"
+previous=""
+
+test -s "$archive"
+test -s /etc/hotel/hotel.env
+install -d -o hotel -g hotel "$release"
+tar -xzf "$archive" -C "$release" --no-same-owner
+chown -R hotel:hotel "$release"
+ln -sfn /etc/hotel/hotel.env "$release/.env"
+
+runuser -u hotel -- bash -c "cd '$release' && npm ci && npm run db:migrate && npm run build"
+
+if [[ -L "$current" ]]; then
+  previous="$(readlink -f "$current")"
+fi
+ln -sfn "$release" /srv/hotel/current.next
+mv -Tf /srv/hotel/current.next "$current"
+
+if ! systemctl restart hotel || ! curl --fail --silent --show-error --max-time 20 http://127.0.0.1:3000/login >/dev/null; then
+  if [[ -n "$previous" ]]; then
+    ln -sfn "$previous" /srv/hotel/current.next
+    mv -Tf /srv/hotel/current.next "$current"
+    systemctl restart hotel || true
+  else
+    systemctl stop hotel || true
+  fi
+  exit 1
+fi
+
+rm -f "$archive"
+find /srv/hotel/releases -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' \
+  | sort -nr | awk 'NR > 3 {print $2}' | xargs -r rm -rf --
+echo "Deployed $sha"

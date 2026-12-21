@@ -13,7 +13,7 @@ import { readArabicCardArtwork } from "../src/lib/arabic-certificate-card";
 import type { CertificatePdfData } from "../src/lib/certificate-pdf";
 
 const { renderToBuffer } = createRequire(import.meta.url)("@react-pdf/renderer") as typeof import("@react-pdf/renderer");
-const verificationUrl = "https://example.invalid/verify/pdf2-existing-record-test-token-1234567890";
+const verificationUrl = "https://example.invalid/verify/AbCdEfGhIjKlMnOpQrStUv";
 const qrDataUrl = await certificateQrDataUrl(verificationUrl);
 const qrPng = PNG.sync.read(Buffer.from(qrDataUrl.split(",")[1], "base64"));
 assert.equal(qrPng.width, 960);

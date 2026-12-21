@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLocale } from "@/components/locale-provider";
 import { t } from "@/lib/locale";
+import { VerificationQr } from "@/components/certificates/verification-qr";
 
 const fields = [
   { key: "municipality", label: "الأمانة" }, { key: "city", label: "البلدية" },
@@ -71,7 +72,7 @@ export default function CertificateForm({ initial, certificateId }: { initial?: 
     } catch { setError(txt("تعذر الاتصال بالخادم. تحقق من اتصالك وحاول مرة أخرى.", "Could not reach the server. Check your connection and try again.")); }
     finally { setSaving(false); }
   }
-  if (created) return <section className="created-card"><CheckCircle2 size={38}/><h2>{txt("تم إصدار الشهادة", "Certificate issued")}</h2><p>{txt("رقم الشهادة:", "Certificate number:")} <b dir="ltr">{created.number}</b></p><p>{txt("رابط التحقق الفريد. يظهر رمز QR عند معاينة ملف PDF.", "The unique verification link. Its QR code appears in the PDF preview.")}</p><code dir="ltr">{`${window.location.origin}/verify/${created.token}`}</code><div><Link href="/certificates">{txt("قائمة الشهادات", "Certificate list")}</Link><Link href={`/certificates/${created.id}/pdf`}>{txt("معاينة وتنزيل PDF", "Preview and download PDF")}</Link><button onClick={()=>router.push(`/certificates/${created.id}/edit`)}>{txt("تعديل البيانات", "Edit details")}</button></div></section>;
+  if (created) return <section className="created-card"><CheckCircle2 size={38}/><h2>{txt("تم إصدار الشهادة", "Certificate issued")}</h2><p>{txt("رقم الشهادة:", "Certificate number:")} <b dir="ltr">{created.number}</b></p><VerificationQr token={created.token}/><p>{txt("رابط التحقق الفريد", "Unique verification link")}</p><code dir="ltr">{`${window.location.origin}/verify/${created.token}`}</code><div><Link href="/certificates">{txt("قائمة الشهادات", "Certificate list")}</Link><Link href={`/certificates/${created.id}/pdf`}>{txt("معاينة وتنزيل PDF", "Preview and download PDF")}</Link><button onClick={()=>router.push(`/certificates/${created.id}/edit`)}>{txt("تعديل البيانات", "Edit details")}</button></div></section>;
   return <form className="certificate-form" onSubmit={submit}>
     <section className="certificate-form-fields" aria-label={txt("بيانات الشهادة الصحية", "Health certificate details")}>
       <div className="certificate-photo-block">

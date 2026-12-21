@@ -9,7 +9,9 @@ function keyBytes() {
 }
 
 export function createVerificationToken() {
-  const token = randomBytes(32).toString("base64url");
+  // 128 random bits remain unguessable while making new verification URLs shorter.
+  // Existing 256-bit tokens remain valid and unchanged.
+  const token = randomBytes(16).toString("base64url");
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", keyBytes(), iv);
   const ciphertext = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);

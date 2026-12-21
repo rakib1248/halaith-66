@@ -19,10 +19,11 @@ const { renderToBuffer } = createRequire(import.meta.url)("@react-pdf/renderer")
 async function main() {
 process.env.TOKEN_ENCRYPTION_KEY = Buffer.alloc(32, 0x5a).toString("base64");
 const generatedToken = createVerificationToken();
+assert.match(generatedToken.token, /^[A-Za-z0-9_-]{22}$/);
 assert.equal(generatedToken.hash, createHash("sha256").update(generatedToken.token).digest("hex"));
 assert.equal(decryptVerificationToken(generatedToken.ciphertext), generatedToken.token);
 assert.equal(generatedToken.ciphertext.includes(generatedToken.token), false);
-const url = "https://example.invalid/verify/smoke-token";
+const url = `https://example.invalid/verify/${generatedToken.token}`;
 const qrDataUrl = await certificateQrDataUrl(url);
 const certificate = {
   data: {
