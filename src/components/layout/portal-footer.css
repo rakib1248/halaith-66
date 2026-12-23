@@ -1,9 +1,9 @@
 .portal-footer {
   margin-top: auto;
   padding: 20px 24px;
-  border-top: 1px solid #e6ece8;
-  background: #f7f9f7;
-  color: #56645c;
+  border-top: 1px solid #116D4C;
+  background: #116D4C;
+  color: #ffffff;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -22,13 +22,13 @@
 }
 
 .portal-footer a {
-  color: #176b4e;
+  color: #ffffff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .portal-footer a:focus-visible {
-  outline: 2px solid #176b4e;
+  outline: 2px solid #ffffff;
   outline-offset: 3px;
 }
 
@@ -38,12 +38,12 @@
 }
 
 .portal-footer-disclaimer {
-  color: #35473c;
+  color: #ffffff;
   font-weight: 600;
 }
 
 .portal-footer-copyright {
-  color: #78847d;
+  color: #e2f0e9;
   font-size: 11px;
 }
 

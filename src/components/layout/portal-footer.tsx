@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import "./portal-footer.css";
 
 const links = [
-  { href: "/", ar: "الرئيسية", en: "Home" },
-  { href: "/certificates", ar: "الشهادات الصحية", en: "Health certificates" },
-  { href: "/login", ar: "تسجيل الدخول", en: "Sign in" },
+  { href: "https://www.vision2030.gov.sa/en", ar: "الرئيسية", en: "Home" },
+  { href: "https://balady.gov.sa/en", ar: "منصة بلدي", en: "Balady platform" },
+  { href: "https://momah.gov.sa/en", ar: "وزارة البلديات والإسكان", en: "Ministry of Municipalities and Housing" },
 ] as const;
 
 export default function PortalFooter() {
@@ -22,9 +21,9 @@ export default function PortalFooter() {
           aria-label={arabic ? "روابط الموقع" : "Site links"}
         >
           {links.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
               {arabic ? link.ar : link.en}
-            </Link>
+            </a>
           ))}
         </nav>
         <p className="portal-footer-disclaimer">
